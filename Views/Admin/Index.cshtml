@@ -1,0 +1,99 @@
+@model DashboardReportDto
+@{
+    ViewData["Title"] = "Yönetim Özeti";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <h2 class="h3 fw-bold mb-0">Yönetim Özeti</h2>
+    <div class="d-flex gap-2">
+        <a asp-action="Reports" class="btn btn-primary btn-sm">AJAX Raporlar</a>
+        <a asp-controller="Appointments" asp-action="Index" class="btn btn-outline-secondary btn-sm">Randevular</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+        <div class="stat-card">
+            <div class="text-muted small">Toplam Hasta</div>
+            <div class="fs-3 fw-bold">@Model.ToplamHastaSayisi</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="stat-card stat-amber">
+            <div class="text-muted small">Bekleyen Randevu</div>
+            <div class="fs-3 fw-bold">@Model.BekleyenRandevuSayisi</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="stat-card stat-sky">
+            <div class="text-muted small">Yaklaşan Aşı (30 Gün)</div>
+            <div class="fs-3 fw-bold">@Model.YaklasanAsiSayisi</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="stat-card stat-green">
+            <div class="text-muted small">Tamamlanan Gelir</div>
+            <div class="fs-4 fw-bold text-success">@Model.ToplamTamamlananGelir.ToString("N2") ₺</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header bg-white fw-semibold">Hekim Randevu Yoğunluğu</div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Hekim</th>
+                                <th class="text-end">Toplam</th>
+                                <th class="text-end">Tamamlanan</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var h in Model.HekimYogunluklari)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">Vet. @h.HekimAd</td>
+                                    <td class="text-end">@h.ToplamRandevu</td>
+                                    <td class="text-end">@h.TamamlananRandevu</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header bg-white fw-semibold">Hizmet Dağılımı</div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Hizmet</th>
+                                <th class="text-end">Adet</th>
+                                <th class="text-end">Gelir</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var s in Model.HizmetDagilimlari)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@s.HizmetAd</td>
+                                    <td class="text-end">@s.Adet</td>
+                                    <td class="text-end fw-semibold">@s.ToplamGelir.ToString("N2") ₺</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

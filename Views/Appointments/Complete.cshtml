@@ -1,0 +1,41 @@
+@model AppointmentCompleteViewModel
+@{
+    ViewData["Title"] = "Randevuyu Tamamla";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h3 class="fw-bold mb-3">Muayene Tamamlama</h3>
+                <p class="text-muted small">
+                    <strong>Hasta:</strong> @Model.PetAd |
+                    <strong>Hizmet:</strong> @Model.ServiceAd |
+                    <strong>Tarih:</strong> @Model.RandevuBaslangic.ToString("dd.MM.yyyy HH:mm")
+                </p>
+                <form asp-action="Complete" method="post">
+                    <input type="hidden" asp-for="AppointmentId" />
+                    <input type="hidden" asp-for="PetAd" />
+                    <input type="hidden" asp-for="ServiceAd" />
+                    <input type="hidden" asp-for="RandevuBaslangic" />
+                    <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="MuayeneNotu" class="form-label"></label>
+                        <textarea asp-for="MuayeneNotu" class="form-control" rows="4" placeholder="Tanı, tedavi ve reçete notlarını giriniz..."></textarea>
+                        <span asp-validation-for="MuayeneNotu" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-success">Tamamla ve Kaydet</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

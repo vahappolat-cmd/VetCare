@@ -1,0 +1,98 @@
+@model List<VetAvailabilityDto>
+@{
+    ViewData["Title"] = "Müsaitlik Saatlerim";
+    var vet = ViewBag.Vet as VetDto;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">Müsaitlik Saatlerim</h2>
+        @if (vet is not null)
+        {
+            <p class="text-muted mb-0">Vet. Hek. @vet.TamAd • @vet.ClinicAd</p>
+        }
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Hekim Paneline Dön</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-7">
+        <div class="card border-0 shadow-sm">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Gün</th>
+                            <th>Başlangıç</th>
+                            <th>Bitiş</th>
+                            <th class="text-end">İşlem</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Count == 0)
+                        {
+                            <tr><td colspan="4" class="text-muted text-center py-3">Müsaitlik saati tanımlanmamış.</td></tr>
+                        }
+                        else
+                        {
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@item.Gun</td>
+                                    <td>@item.BaslangicSaati.ToString(@"hh\:mm")</td>
+                                    <td>@item.BitisSaati.ToString(@"hh\:mm")</td>
+                                    <td class="text-end">
+                                        <form asp-action="RemoveAvailability" method="post"
+                                              data-confirm-title="Müsaitlik Aralığını Sil"
+                                              data-confirm-message="@item.Gun @item.BaslangicSaati.ToString(@"hh\:mm")-@item.BitisSaati.ToString(@"hh\:mm") aralığını silmek istediğinize emin misiniz?"
+                                              data-confirm-button="Evet, Sil">
+                                            <input type="hidden" name="availabilityId" value="@item.Id" />
+                                            <button type="submit" class="btn btn-outline-danger btn-sm">Sil</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h5 class="fw-bold mb-3">Yeni Müsaitlik Ekle</h5>
+                <form asp-action="AddAvailability" method="post" class="js-validate">
+                    <div class="mb-3">
+                        <label class="form-label">Gün</label>
+                        <select name="Gun" class="form-select" required>
+                            @foreach (DayOfWeek day in Enum.GetValues<DayOfWeek>())
+                            {
+                                <option value="@day">@day</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <label class="form-label">Başlangıç Saati</label>
+                            <input name="BaslangicSaati" type="time" value="09:00" class="form-control" required />
+                        </div>
+                        <div class="col-6 mb-3">
+                            <label class="form-label">Bitiş Saati</label>
+                            <input name="BitisSaati" type="time" value="17:00" class="form-control" required />
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Müsaitlik Ekle</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        $(function () { $("form.js-validate").validate({ errorClass: "text-danger small" }); });
+    </script>
+}

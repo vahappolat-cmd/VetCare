@@ -1,0 +1,13 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "Hata";
+}
+
+<div class="alert alert-danger">
+    <h4 class="alert-heading">Bir hata oluştu.</h4>
+    <p>İsteğiniz işlenirken beklenmeyen bir sorun meydana geldi.</p>
+    @if (Model.ShowRequestId)
+    {
+        <p class="mb-0"><strong>İstek ID:</strong> <code>@Model.RequestId</code></p>
+    }
+</div>

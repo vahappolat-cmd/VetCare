@@ -1,0 +1,97 @@
+@model List<AppointmentDto>
+@{
+    ViewData["Title"] = "Hekim Paneli";
+    var vet = ViewBag.Vet as VetDto;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="h3 fw-bold mb-1">Hekim Paneli</h2>
+        @if (vet is not null)
+        {
+            <p class="text-muted small mb-0">Vet. Hek. @vet.TamAd • @vet.UzmanlikAlani (@vet.ClinicAd)</p>
+        }
+    </div>
+    <a asp-action="Availability" class="btn btn-outline-primary btn-sm">Müsaitlik Saatlerim</a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">Size atanmış randevu bulunmamaktadır.</div>
+}
+else
+{
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Tarih & Saat</th>
+                        <th>Hasta</th>
+                        <th>Sahibi</th>
+                        <th>Hizmet</th>
+                        <th>Durum & Not</th>
+                        <th class="text-end">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        var badgeClass = item.Durum switch
+                        {
+                            AppointmentStatus.Bekliyor => "bg-warning text-dark",
+                            AppointmentStatus.Onaylandi => "bg-info text-dark",
+                            AppointmentStatus.Tamamlandi => "bg-success",
+                            AppointmentStatus.Reddedildi => "bg-danger",
+                            AppointmentStatus.IptalEdildi => "bg-secondary",
+                            _ => "bg-secondary"
+                        };
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">@item.RandevuBaslangic.ToString("dd.MM.yyyy")</div>
+                                <small class="text-muted">@item.RandevuBaslangic.ToString("HH:mm") - @item.RandevuBitis.ToString("HH:mm")</small>
+                            </td>
+                            <td>
+                                <a asp-controller="Pets" asp-action="Details" asp-route-id="@item.PetId" class="fw-semibold text-decoration-none">
+                                    @item.PetAd
+                                </a>
+                                <small class="text-muted">(@item.PetTur)</small>
+                            </td>
+                            <td>@item.OwnerAd</td>
+                            <td>@item.ServiceItemAd</td>
+                            <td>
+                                <span class="badge @badgeClass">@item.DurumMetni</span>
+                                @if (!string.IsNullOrEmpty(item.MuayeneNotu))
+                                {
+                                    <div class="small text-muted mt-1">@item.MuayeneNotu</div>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1">
+                                    @if (item.Durum == AppointmentStatus.Bekliyor)
+                                    {
+                                        <form asp-controller="Appointments" asp-action="Approve" asp-route-id="@item.Id" method="post">
+                                            <button type="submit" class="btn btn-success btn-sm">Onayla</button>
+                                        </form>
+                                        <form asp-controller="Appointments" asp-action="Reject" asp-route-id="@item.Id" method="post">
+                                            <button type="submit" class="btn btn-outline-danger btn-sm">Reddet</button>
+                                        </form>
+                                    }
+                                    @if (item.Durum is AppointmentStatus.Bekliyor or AppointmentStatus.Onaylandi or AppointmentStatus.Tamamlandi)
+                                    {
+                                        <a asp-controller="Appointments" asp-action="Complete" asp-route-id="@item.Id" class="btn btn-primary btn-sm">
+                                            @(item.Durum == AppointmentStatus.Tamamlandi ? "Notu Düzenle" : "Muayene / Tamamla")
+                                        </a>
+                                        <a asp-controller="Pets" asp-action="AddVaccination" asp-route-petId="@item.PetId" class="btn btn-outline-success btn-sm">
+                                            + Aşı Ekle
+                                        </a>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

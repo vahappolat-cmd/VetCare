@@ -1,0 +1,92 @@
+@model List<VetDto>
+@{
+    ViewData["Title"] = "Veteriner Hekimler";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold mb-0">Veteriner Hekimler</h2>
+    <a asp-action="CreateVet" class="btn btn-primary btn-sm">Yeni Hekim Ekle</a>
+</div>
+
+<div class="row g-3">
+    @foreach (var vet in Model)
+    {
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h5 class="fw-bold mb-1">Vet. @vet.TamAd</h5>
+                            <span class="badge bg-primary-subtle text-primary mb-2">@vet.UzmanlikAlani</span>
+                        </div>
+                        <div class="d-flex gap-1">
+                            <a asp-action="EditVet" asp-route-id="@vet.Id" class="btn btn-outline-primary btn-sm">Düzenle</a>
+                            <form asp-action="DeleteVet" asp-route-id="@vet.Id" method="post"
+                                  data-confirm-title="Hekimi Sil"
+                                  data-confirm-message="Vet. @vet.TamAd kaydını silmek istediğinize emin misiniz?"
+                                  data-confirm-button="Evet, Sil">
+                                <button type="submit" class="btn btn-outline-danger btn-sm">Sil</button>
+                            </form>
+                        </div>
+                    </div>
+                    <p class="small text-muted mb-2">@vet.ClinicAd • @vet.Email</p>
+                    <p class="small mb-2">
+                        <strong>Hizmetler:</strong>
+                        @(vet.Hizmetler.Count == 0 ? "-" : string.Join(", ", vet.Hizmetler.Select(h => h.Ad)))
+                    </p>
+                    <div class="small mb-2">
+                        <strong>Müsaitlikler:</strong>
+                        @if (vet.Musaitlikler.Count == 0)
+                        {
+                            <span>Tanımlanmamış</span>
+                        }
+                        else
+                        {
+                            <ul class="mb-2 small list-unstyled">
+                                @foreach (var m in vet.Musaitlikler)
+                                {
+                                    <li class="d-flex justify-content-between align-items-center py-1 border-bottom">
+                                        <span>@m.Gun: @m.BaslangicSaati.ToString(@"hh\:mm") - @m.BitisSaati.ToString(@"hh\:mm")</span>
+                                        <form asp-action="RemoveAvailability" method="post" class="d-inline">
+                                            <input type="hidden" name="availabilityId" value="@m.Id" />
+                                            <input type="hidden" name="vetId" value="@vet.Id" />
+                                            <button type="submit" class="btn btn-link text-danger btn-sm p-0 text-decoration-none">Kaldır</button>
+                                        </form>
+                                    </li>
+                                }
+                            </ul>
+                        }
+                    </div>
+
+                    <form asp-action="AddAvailability" method="post" class="row g-2 align-items-end border-top pt-2 js-validate">
+                        <input type="hidden" name="VeterinarianId" value="@vet.Id" />
+                        <div class="col-4">
+                            <select name="Gun" class="form-select form-select-sm" required>
+                                @foreach (DayOfWeek day in Enum.GetValues<DayOfWeek>())
+                                {
+                                    <option value="@day">@day</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-3">
+                            <input name="BaslangicSaati" type="time" value="09:00" class="form-control form-control-sm" required />
+                        </div>
+                        <div class="col-3">
+                            <input name="BitisSaati" type="time" value="17:00" class="form-control form-control-sm" required />
+                        </div>
+                        <div class="col-2">
+                            <button type="submit" class="btn btn-outline-primary btn-sm w-100">+</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        $(function () { $("form.js-validate").each(function () { $(this).validate({ errorClass: "text-danger small" }); }); });
+    </script>
+}

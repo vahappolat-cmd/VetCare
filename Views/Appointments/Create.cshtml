@@ -1,0 +1,237 @@
+@model AppointmentCreateViewModel
+@{
+    ViewData["Title"] = "Randevu Al";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-9 col-lg-8">
+        <div class="card border shadow-sm">
+            <div class="card-body p-4">
+                <h3 class="fw-bold mb-1"><i class="bi bi-calendar-plus text-primary me-2"></i>Yeni Randevu Oluştur</h3>
+                <p class="text-muted small mb-4">Dolu olan saatler otomatik olarak kilitlenir ve ikinci bir randevuya kapatılır.</p>
+
+                <form asp-action="Create" method="post" id="appointmentForm">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger small mb-3" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="PetId" class="form-label fw-semibold"></label>
+                        <select asp-for="PetId" class="form-select">
+                            <option value="">-- Evcil Hayvan Seçiniz --</option>
+                            @foreach (var pet in Model.KullaniciHayvanlari)
+                            {
+                                <option value="@pet.Id">@pet.Ad (@pet.Tur - @pet.OwnerAd)</option>
+                            }
+                        </select>
+                        <span asp-validation-for="PetId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="ServiceItemId" class="form-label fw-semibold"></label>
+                            <select asp-for="ServiceItemId" id="serviceSelect" class="form-select">
+                                <option value="">-- Hizmet Seçiniz --</option>
+                                @foreach (var s in Model.Hizmetler)
+                                {
+                                    <option value="@s.Id">@s.Ad (@s.SureDakika dk - @s.Ucret.ToString("N2") ₺)</option>
+                                }
+                            </select>
+                            <span asp-validation-for="ServiceItemId" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="VeterinarianId" class="form-label fw-semibold"></label>
+                            <select asp-for="VeterinarianId" id="vetSelect" class="form-select">
+                                <option value="">-- Veteriner Hekim Seçiniz --</option>
+                                @foreach (var v in Model.Veterinerler)
+                                {
+                                    <option value="@v.Id">Vet. @v.TamAd (@v.UzmanlikAlani)</option>
+                                }
+                            </select>
+                            <span asp-validation-for="VeterinarianId" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Tarih" class="form-label fw-semibold"></label>
+                            <input asp-for="Tarih" id="dateInput" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                            <span asp-validation-for="Tarih" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="SecilenSaat" class="form-label fw-semibold"></label>
+                            <select asp-for="SecilenSaat" id="slotSelect" class="form-select">
+                                <option value="">-- Önce Hizmet, Hekim ve Tarih Seçiniz --</option>
+                            </select>
+                            <span asp-validation-for="SecilenSaat" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="small fw-semibold text-muted">Saat Durumu (Canlı)</span>
+                            <div class="small d-flex gap-2">
+                                <span class="badge bg-success-subtle text-success border">Müsait</span>
+                                <span class="badge bg-danger-subtle text-danger border">Dolu</span>
+                            </div>
+                        </div>
+                        <div id="slotGrid" class="d-flex flex-wrap gap-2 p-3 bg-light rounded-3 border">
+                            <span class="text-muted small">Saatleri görmek için hizmet, veteriner hekim ve tarih seçiniz.</span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">Randevu Talebi Gönder</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        $(function () {
+            const $service = $("#serviceSelect");
+            const $vet = $("#vetSelect");
+            const $date = $("#dateInput");
+            const $slot = $("#slotSelect");
+            const $grid = $("#slotGrid");
+            const initialSelectedTime = "@Model.SecilenSaat";
+
+            function loadVetsByService(preserveVetId) {
+                const serviceId = $service.val();
+                if (!serviceId) {
+                    loadScheduleSlots();
+                    return;
+                }
+
+                $.ajax({
+                    url: "/api/vets",
+                    data: { serviceItemId: serviceId },
+                    cache: false,
+                    dataType: "json",
+                    success: function (vets) {
+                        const targetVet = preserveVetId || $vet.val();
+                        $vet.empty().append('<option value="">-- Veteriner Hekim Seçiniz --</option>');
+                        vets.forEach(function (v) {
+                            $vet.append(`<option value="${v.id}">Vet. ${v.tamAd} (${v.uzmanlikAlani})</option>`);
+                        });
+                        if (targetVet && $vet.find(`option[value="${targetVet}"]`).length > 0) {
+                            $vet.val(targetVet);
+                        }
+                        loadScheduleSlots();
+                    }
+                });
+            }
+
+            function renderSlotGrid(slots, selectedVal) {
+                if (!slots || slots.length === 0) {
+                    $grid.html('<span class="text-muted small">Seçilen tarihte hekimin çalışma saati bulunmamaktadır.</span>');
+                    return;
+                }
+
+                let html = "";
+                slots.forEach(function (s) {
+                    const hhmm = s.baslangic.substring(11, 16);
+                    if (s.doluMu) {
+                        html += `<button type="button" class="btn btn-sm btn-outline-danger disabled opacity-75" disabled title="Bu saat doludur">
+                            <i class="bi bi-lock-fill me-1"></i>${s.saatEtiketi} (Dolu)
+                        </button>`;
+                    } else {
+                        const isSelected = selectedVal === hhmm;
+                        const btnClass = isSelected ? "btn-primary" : "btn-outline-success";
+                        html += `<button type="button" class="btn btn-sm ${btnClass} slot-chip" data-time="${hhmm}">
+                            ${s.saatEtiketi}
+                        </button>`;
+                    }
+                });
+                $grid.html(html);
+            }
+
+            function loadScheduleSlots() {
+                const vetId = $vet.val();
+                const serviceId = $service.val();
+                const dateVal = $date.val();
+
+                if (!vetId || !serviceId || !dateVal) {
+                    $slot.empty().append('<option value="">-- Önce Hizmet, Hekim ve Tarih Seçiniz --</option>');
+                    $grid.html('<span class="text-muted small">Saatleri görmek için hizmet, veteriner hekim ve tarih seçiniz.</span>');
+                    return;
+                }
+
+                const prevVal = $slot.val() || initialSelectedTime;
+                $slot.empty().append('<option value="">Saatler kontrol ediliyor...</option>');
+                $grid.html('<span class="text-muted small">Müsaitlik durumu yükleniyor...</span>');
+
+                $.ajax({
+                    url: `/api/vets/${vetId}/schedule-slots`,
+                    data: { serviceItemId: serviceId, date: dateVal },
+                    cache: false,
+                    dataType: "json",
+                    success: function (slots) {
+                        $slot.empty();
+                        if (!slots || slots.length === 0) {
+                            $slot.append('<option value="">Seçilen tarihte çalışma saati bulunamadı</option>');
+                            renderSlotGrid([], "");
+                            return;
+                        }
+
+                        const availableCount = slots.filter(s => !s.doluMu).length;
+                        if (availableCount === 0) {
+                            $slot.append('<option value="">Bu tarihteki tüm saatler doludur</option>');
+                        } else {
+                            $slot.append('<option value="">-- Saat Seçiniz --</option>');
+                        }
+
+                        let restoredVal = "";
+                        slots.forEach(function (s) {
+                            const hhmm = s.baslangic.substring(11, 16);
+                            if (s.doluMu) {
+                                $slot.append(`<option value="" disabled>${s.saatEtiketi} (DOLU)</option>`);
+                            } else {
+                                if (prevVal === hhmm) restoredVal = hhmm;
+                                $slot.append(`<option value="${hhmm}">${s.saatEtiketi}</option>`);
+                            }
+                        });
+
+                        if (restoredVal) {
+                            $slot.val(restoredVal);
+                        }
+                        renderSlotGrid(slots, $slot.val());
+                    }
+                });
+            }
+
+            $service.on("change", function () { loadVetsByService(); });
+            $vet.add($date).on("change", loadScheduleSlots);
+
+            $slot.on("change", function () {
+                const val = $(this).val();
+                $grid.find(".slot-chip").each(function () {
+                    const $btn = $(this);
+                    if ($btn.data("time") === val) {
+                        $btn.removeClass("btn-outline-success").addClass("btn-primary");
+                    } else {
+                        $btn.removeClass("btn-primary").addClass("btn-outline-success");
+                    }
+                });
+            });
+
+            $grid.on("click", ".slot-chip", function () {
+                const time = $(this).data("time");
+                $slot.val(time).trigger("change");
+            });
+
+            $(window).on("focus", function () {
+                if ($vet.val() && $service.val() && $date.val()) {
+                    loadScheduleSlots();
+                }
+            });
+
+            if ($service.val()) {
+                loadVetsByService($vet.val());
+            }
+        });
+    </script>
+}

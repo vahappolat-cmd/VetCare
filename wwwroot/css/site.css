@@ -1,0 +1,145 @@
+/* VetCare Klinik - Sade ve Kurumsal Bootstrap 5 Teması */
+:root {
+    --vet-primary: #1b6b5d;
+    --vet-primary-hover: #145348;
+    --vet-soft: #eef5f3;
+    --vet-border: #dee2e6;
+    --vet-bg: #f6f7f9;
+
+    --bs-primary: #1b6b5d;
+    --bs-primary-rgb: 27, 107, 93;
+    --bs-link-color: #1b6b5d;
+    --bs-link-hover-color: #145348;
+    --bs-body-bg: #f6f7f9;
+}
+
+body {
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+    background-color: var(--vet-bg);
+    color: #212529;
+}
+
+/* Üst Menü */
+.navbar-vet {
+    background-color: #ffffff;
+    border-top: 3px solid var(--vet-primary);
+    border-bottom: 1px solid var(--vet-border);
+}
+
+.navbar-vet .navbar-brand {
+    color: #182b27;
+    font-weight: 700;
+    font-size: 1.15rem;
+}
+
+.navbar-vet .nav-link {
+    color: #495057;
+    font-weight: 500;
+    padding: 0.5rem 0.75rem;
+    border-bottom: 2px solid transparent;
+}
+
+.navbar-vet .nav-link:hover {
+    color: var(--vet-primary);
+}
+
+.navbar-vet .nav-link.active {
+    color: var(--vet-primary);
+    border-bottom-color: var(--vet-primary);
+}
+
+/* Butonlar */
+.btn-primary {
+    --bs-btn-bg: var(--vet-primary);
+    --bs-btn-border-color: var(--vet-primary);
+    --bs-btn-hover-bg: var(--vet-primary-hover);
+    --bs-btn-hover-border-color: var(--vet-primary-hover);
+    --bs-btn-active-bg: var(--vet-primary-hover);
+    --bs-btn-active-border-color: var(--vet-primary-hover);
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--vet-primary);
+    --bs-btn-border-color: var(--vet-primary);
+    --bs-btn-hover-bg: var(--vet-primary);
+    --bs-btn-hover-border-color: var(--vet-primary);
+    --bs-btn-active-bg: var(--vet-primary-hover);
+    --bs-btn-active-border-color: var(--vet-primary-hover);
+}
+
+/* Kartlar ve Paneller */
+.card {
+    border: 1px solid var(--vet-border);
+    border-radius: 0.5rem;
+}
+
+.card-header {
+    border-bottom: 1px solid var(--vet-border);
+}
+
+.clinic-intro-box {
+    background-color: #ffffff;
+    border: 1px solid var(--vet-border);
+    border-left: 4px solid var(--vet-primary);
+    border-radius: 0.5rem;
+}
+
+.clinic-side-box {
+    background-color: var(--vet-soft);
+    border: 1px solid #d5e4e0;
+    border-radius: 0.5rem;
+}
+
+.stat-card {
+    background-color: #ffffff;
+    border: 1px solid var(--vet-border);
+    border-left: 4px solid var(--vet-primary);
+    border-radius: 0.5rem;
+    padding: 1rem 1.25rem;
+}
+
+.stat-card.stat-amber {
+    border-left-color: #d97706;
+}
+
+.stat-card.stat-sky {
+    border-left-color: #0284c7;
+}
+
+.stat-card.stat-green {
+    border-left-color: #198754;
+}
+
+.vet-initials {
+    width: 46px;
+    height: 46px;
+    border-radius: 0.5rem;
+    background-color: var(--vet-soft);
+    color: var(--vet-primary);
+    border: 1px solid #d5e4e0;
+    font-weight: 700;
+    font-size: 0.95rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.pet-avatar {
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+    border-radius: 0.5rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--vet-primary);
+    box-shadow: 0 0 0 0.2rem rgba(27, 107, 93, 0.18);
+}
+
+.footer-vet {
+    background-color: #ffffff;
+    border-top: 1px solid var(--vet-border);
+    color: #6c757d;
+}

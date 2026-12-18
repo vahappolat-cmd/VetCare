@@ -1,0 +1,387 @@
+@{
+    ViewData["Title"] = "MCP Araçları ve Test Konsolu";
+    var services = ViewBag.Services as List<ServiceItemDto> ?? [];
+    var vets = ViewBag.Vets as List<VetDto> ?? [];
+    var pets = ViewBag.Pets as List<PetDto> ?? [];
+    var mcpUrl = $"{Context.Request.Scheme}://{Context.Request.Host}/mcp";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h2 class="h3 fw-bold mb-1">MCP Sunucu ve Araç Konsolu</h2>
+        <p class="text-muted small mb-0">
+            Resmî C# MCP SDK (<code>/mcp</code>) üzerinden sunulan araçları doğrudan test edin ve istemci yapılandırmasını görüntüleyin.
+        </p>
+    </div>
+    <button type="button" id="btnListTools" class="btn btn-outline-primary btn-sm">
+        <i class="bi bi-arrow-clockwise me-1"></i>Araç Listesini Yenile
+    </button>
+</div>
+
+<!-- Bağlantı Durumu Kartları -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="text-muted small">MCP Uç Noktası</div>
+            <div class="fw-semibold text-break"><code>@mcpUrl</code></div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card stat-sky">
+            <div class="text-muted small">Oturum Durumu</div>
+            <div class="fw-semibold" id="mcpConnectionStatus">Bağlanıyor...</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card stat-green">
+            <div class="text-muted small">Yetkili Kullanıcı</div>
+            <div class="fw-semibold">@User.Identity?.Name</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Sol Kolon: Araç Çalıştırma Formları -->
+    <div class="col-lg-6">
+        <div class="card mb-4">
+            <div class="card-header bg-white fw-semibold">Hızlı Örnek Sorgu</div>
+            <div class="card-body">
+                <div class="input-group mb-2">
+                    <input type="text" id="quickPromptInput" class="form-control"
+                           placeholder="Örn: Pamuk'un bir sonraki aşısı ne zaman?"
+                           value="@(pets.FirstOrDefault()?.Ad ?? "Pamuk")'un bir sonraki aşısı ne zaman?" />
+                    <button type="button" id="btnQuickPrompt" class="btn btn-primary">Çalıştır</button>
+                </div>
+                <div class="d-flex flex-wrap gap-1 small">
+                    <button type="button" class="btn btn-light btn-sm border quick-sample" data-tool="asi_takvimi">Aşı Takvimi Sor</button>
+                    <button type="button" class="btn btn-light btn-sm border quick-sample" data-tool="hizmetleri_listele">Hizmetleri Listele</button>
+                    <button type="button" class="btn btn-light btn-sm border quick-sample" data-tool="uygun_saatler">Yarınki Müsait Saatler</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header bg-white">
+                <ul class="nav nav-tabs card-header-tabs" id="mcpToolTabs" role="tablist">
+                    <li class="nav-item">
+                        <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-services" type="button">hizmetleri_listele</button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-slots" type="button">uygun_saatler</button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-vacc" type="button">asi_takvimi</button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-book" type="button">randevu_olustur</button>
+                    </li>
+                </ul>
+            </div>
+            <div class="card-body tab-content">
+                <!-- 1. hizmetleri_listele -->
+                <div class="tab-pane fade show active" id="tab-services">
+                    <p class="small text-muted">Klinikteki aktif veteriner hizmetlerini, sürelerini ve ücretlerini MCP üzerinden getirir.</p>
+                    <button type="button" id="btnRunServices" class="btn btn-primary btn-sm">Aracı Çağır (hizmetleri_listele)</button>
+                </div>
+
+                <!-- 2. uygun_saatler -->
+                <div class="tab-pane fade" id="tab-slots">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Hizmet (hizmetId)</label>
+                        <select id="slotServiceId" class="form-select form-select-sm">
+                            @foreach (var s in services)
+                            {
+                                <option value="@s.Id">@s.Id - @s.Ad (@s.SureDakika dk)</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Tarih (tarih)</label>
+                        <input type="date" id="slotDate" class="form-control form-control-sm" value="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")" />
+                    </div>
+                    <button type="button" id="btnRunSlots" class="btn btn-primary btn-sm">Aracı Çağır (uygun_saatler)</button>
+                </div>
+
+                <!-- 3. asi_takvimi -->
+                <div class="tab-pane fade" id="tab-vacc">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Evcil Hayvan Adı (hayvanAdi)</label>
+                        <input type="text" id="vaccPetName" class="form-control form-control-sm" list="petNameOptions"
+                               value="@(pets.FirstOrDefault()?.Ad ?? "Pamuk")" />
+                        <datalist id="petNameOptions">
+                            @foreach (var p in pets)
+                            {
+                                <option value="@p.Ad">@p.Tur (@p.OwnerAd)</option>
+                            }
+                        </datalist>
+                        <div class="form-text small">Yetkiniz dışındaki bir hayvan adı yazılırsa servis yetki hatası döner.</div>
+                    </div>
+                    <button type="button" id="btnRunVacc" class="btn btn-primary btn-sm">Aracı Çağır (asi_takvimi)</button>
+                </div>
+
+                <!-- 4. randevu_olustur -->
+                <div class="tab-pane fade" id="tab-book">
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Evcil Hayvan Adı (hayvanAdi)</label>
+                        <input type="text" id="bookPetName" class="form-control form-control-sm" list="petNameOptions"
+                               value="@(pets.FirstOrDefault()?.Ad ?? "Pamuk")" />
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-2">
+                            <label class="form-label small fw-semibold">Hizmet (hizmetId)</label>
+                            <select id="bookServiceId" class="form-select form-select-sm">
+                                @foreach (var s in services)
+                                {
+                                    <option value="@s.Id">@s.Id - @s.Ad</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            <label class="form-label small fw-semibold">Hekim (veterinerId)</label>
+                            <select id="bookVetId" class="form-select form-select-sm">
+                                @foreach (var v in vets)
+                                {
+                                    <option value="@v.Id">@v.Id - Vet. @v.TamAd</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Tarih ve Saat (yyyy-MM-dd HH:mm)</label>
+                        <input type="text" id="bookDateTime" class="form-control form-control-sm"
+                               value="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd") 14:00" />
+                    </div>
+                    <button type="button" id="btnRunBook" class="btn btn-primary btn-sm">Aracı Çağır (randevu_olustur)</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sağ Kolon: Kayıtlı Araçlar ve JSON-RPC Çıktısı -->
+    <div class="col-lg-6">
+        <div class="card mb-4">
+            <div class="card-header bg-white fw-semibold">Sunucudaki MCP Araçları (<code>tools/list</code>)</div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover align-middle mb-0 small">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Araç</th>
+                                <th>Açıklama</th>
+                            </tr>
+                        </thead>
+                        <tbody id="mcpToolsTableBody">
+                            <tr><td colspan="2" class="text-muted text-center py-3">Yükleniyor...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">MCP Yanıtı</span>
+                <span class="badge text-bg-light border" id="mcpLastMethod">Bekliyor</span>
+            </div>
+            <div class="card-body">
+                <pre id="mcpOutput" class="bg-light border rounded p-3 small mb-0" style="max-height: 340px; overflow: auto;">Henüz araç çağrısı yapılmadı.</pre>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header bg-white fw-semibold">Dış İstemci Yapılandırması (Claude Desktop / VS Code / MCP Inspector)</div>
+            <div class="card-body">
+                <pre class="bg-light border rounded p-3 small mb-2" style="overflow: auto;">{
+  "mcpServers": {
+    "vetcare-system": {
+      "type": "http",
+      "url": "@mcpUrl",
+      "headers": {
+        "Authorization": "Bearer vetcare-uye-token"
+      }
+    }
+  }
+}</pre>
+                <div class="small text-muted">
+                    Geliştirme ortamı token tanımları <code>appsettings.Development.json</code> → <code>McpAuth:Tokens</code> altında yer alır.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(function () {
+            let mcpSessionId = null;
+            let requestCounter = 1;
+
+            function parseMcpBody(text) {
+                const trimmed = (text || "").trim();
+                if (!trimmed) return null;
+
+                if (trimmed.startsWith("{")) {
+                    return JSON.parse(trimmed);
+                }
+
+                // Streamable HTTP SSE formatından son data satırını çöz
+                const dataLines = trimmed
+                    .split(/\r?\n/)
+                    .filter(line => line.startsWith("data:"))
+                    .map(line => line.substring(5).trim())
+                    .filter(Boolean);
+
+                if (dataLines.length > 0) {
+                    return JSON.parse(dataLines[dataLines.length - 1]);
+                }
+
+                return { raw: trimmed };
+            }
+
+            async function sendMcpRequest(method, params) {
+                const headers = {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json, text/event-stream"
+                };
+                if (mcpSessionId) {
+                    headers["Mcp-Session-Id"] = mcpSessionId;
+                }
+
+                const payload = {
+                    jsonrpc: "2.0",
+                    id: requestCounter++,
+                    method: method,
+                    params: params || {}
+                };
+
+                const response = await fetch("/mcp", {
+                    method: "POST",
+                    headers: headers,
+                    credentials: "same-origin",
+                    body: JSON.stringify(payload)
+                });
+
+                const sid = response.headers.get("Mcp-Session-Id");
+                if (sid) {
+                    mcpSessionId = sid;
+                }
+
+                const text = await response.text();
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${text || response.statusText}`);
+                }
+
+                return parseMcpBody(text);
+            }
+
+            async function ensureInitialized() {
+                if (mcpSessionId) return;
+                const initResult = await sendMcpRequest("initialize", {
+                    protocolVersion: "2025-03-26",
+                    capabilities: {},
+                    clientInfo: { name: "vetcare-web-ui", version: "1.0" }
+                });
+                $("#mcpConnectionStatus").text("Bağlı (Streamable HTTP)").addClass("text-success");
+                return initResult;
+            }
+
+            async function loadTools() {
+                try {
+                    await ensureInitialized();
+                    const res = await sendMcpRequest("tools/list", {});
+                    const tools = res?.result?.tools || [];
+                    if (tools.length === 0) {
+                        $("#mcpToolsTableBody").html('<tr><td colspan="2" class="text-muted text-center py-3">Araç bulunamadı.</td></tr>');
+                        return;
+                    }
+
+                    const rows = tools.map(t => `<tr>
+                        <td><code>${t.name}</code></td>
+                        <td class="text-muted">${t.description || "-"}</td>
+                    </tr>`).join("");
+                    $("#mcpToolsTableBody").html(rows);
+                } catch (err) {
+                    $("#mcpConnectionStatus").text("Bağlantı Hatası").addClass("text-danger");
+                    $("#mcpOutput").text(err.message);
+                }
+            }
+
+            async function callTool(toolName, args) {
+                $("#mcpLastMethod").text(toolName);
+                $("#mcpOutput").text("MCP sunucusuna istek gönderiliyor...");
+                try {
+                    await ensureInitialized();
+                    const res = await sendMcpRequest("tools/call", {
+                        name: toolName,
+                        arguments: args || {}
+                    });
+
+                    const textContent = res?.result?.content?.find(c => c.type === "text")?.text;
+                    if (textContent) {
+                        try {
+                            const parsed = JSON.parse(textContent);
+                            $("#mcpOutput").text(JSON.stringify(parsed, null, 2));
+                            return;
+                        } catch {
+                            $("#mcpOutput").text(textContent);
+                            return;
+                        }
+                    }
+
+                    $("#mcpOutput").text(JSON.stringify(res, null, 2));
+                } catch (err) {
+                    $("#mcpOutput").text("Hata: " + err.message);
+                }
+            }
+
+            $("#btnListTools").on("click", loadTools);
+            $("#btnRunServices").on("click", () => callTool("hizmetleri_listele", {}));
+            $("#btnRunSlots").on("click", () => callTool("uygun_saatler", {
+                hizmetId: parseInt($("#slotServiceId").val(), 10),
+                tarih: $("#slotDate").val()
+            }));
+            $("#btnRunVacc").on("click", () => callTool("asi_takvimi", {
+                hayvanAdi: $("#vaccPetName").val()
+            }));
+            $("#btnRunBook").on("click", () => callTool("randevu_olustur", {
+                hayvanAdi: $("#bookPetName").val(),
+                hizmetId: parseInt($("#bookServiceId").val(), 10),
+                veterinerId: parseInt($("#bookVetId").val(), 10),
+                tarihSaat: $("#bookDateTime").val()
+            }));
+
+            $(".quick-sample").on("click", function () {
+                const tool = $(this).data("tool");
+                if (tool === "hizmetleri_listele") {
+                    callTool("hizmetleri_listele", {});
+                } else if (tool === "uygun_saatler") {
+                    callTool("uygun_saatler", {
+                        hizmetId: parseInt($("#slotServiceId").val(), 10),
+                        tarih: $("#slotDate").val()
+                    });
+                } else {
+                    callTool("asi_takvimi", { hayvanAdi: $("#vaccPetName").val() });
+                }
+            });
+
+            $("#btnQuickPrompt").on("click", function () {
+                const q = ($("#quickPromptInput").val() || "").trim();
+                const lower = q.toLowerCase();
+                if (lower.includes("hizmet")) {
+                    callTool("hizmetleri_listele", {});
+                } else if (lower.includes("saat") || lower.includes("müsait") || lower.includes("hekim")) {
+                    callTool("uygun_saatler", {
+                        hizmetId: parseInt($("#slotServiceId").val(), 10),
+                        tarih: $("#slotDate").val()
+                    });
+                } else {
+                    const match = q.match(/^([A-Za-zÇĞİÖŞÜçğıöşü0-9]+)/);
+                    const petName = match ? match[1] : $("#vaccPetName").val();
+                    callTool("asi_takvimi", { hayvanAdi: petName });
+                }
+            });
+
+            loadTools();
+        });
+    </script>
+}

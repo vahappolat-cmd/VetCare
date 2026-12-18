@@ -1,0 +1,55 @@
+@model List<ClinicDto>
+@{
+    ViewData["Title"] = "Klinikler";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold mb-0">Klinikler</h2>
+    <a asp-action="CreateClinic" class="btn btn-primary btn-sm">Yeni Klinik Ekle</a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Ad</th>
+                    <th>Adres</th>
+                    <th>Telefon</th>
+                    <th>Çalışma Saatleri</th>
+                    <th>Hekim / Hizmet</th>
+                    <th>Durum</th>
+                    <th class="text-end">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var c in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@c.Ad</td>
+                        <td class="small">@c.Adres</td>
+                        <td>@c.Telefon</td>
+                        <td>@c.AcilisSaati.ToString(@"hh\:mm") - @c.KapanisSaati.ToString(@"hh\:mm")</td>
+                        <td>@c.HekimSayisi hekim / @c.HizmetSayisi hizmet</td>
+                        <td>
+                            <span class="badge @(c.AktifMi ? "bg-success" : "bg-secondary")">
+                                @(c.AktifMi ? "Aktif" : "Pasif")
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-1">
+                                <a asp-action="EditClinic" asp-route-id="@c.Id" class="btn btn-outline-primary btn-sm">Düzenle</a>
+                                <form asp-action="DeleteClinic" asp-route-id="@c.Id" method="post"
+                                      data-confirm-title="Kliniği Sil"
+                                      data-confirm-message="@c.Ad adlı kliniği silmek istediğinize emin misiniz?"
+                                      data-confirm-button="Evet, Sil">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Sil</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
