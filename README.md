@@ -5,7 +5,7 @@
 | **Öğrenci Numarası** | `b231200009` |
 | **Adı Soyadı** | `Vahap Polat` |
 | **Ders Grubu** | `A` |
-| **GitHub Bağlantısı** | `[https://github.com/KULLANICI_ADI/REPO_ADI]` |
+| **GitHub Bağlantısı** | `[https://github.com/vahappolat-cmd/VetCare]` |
 
 ---
 
@@ -401,26 +401,20 @@ Uygulama, resmi **`ModelContextProtocol.AspNetCore` (`2.4.1`)** SDK'sı ile Stre
 
 Uygulamanın ana ekranları, yönetim panelleri, dinamik randevu akışı ve MCP istemci entegrasyonuna ait ekran görüntüleri aşağıdadır.
 
-### 6.1. Ana Sayfa (Landing Page)
-![Ana Sayfa](docs/screenshots/01-landing-page.png)
+### Admin Arayüzü
+<img width="1668" height="866" alt="image" src="https://github.com/user-attachments/assets/981492c0-2654-42df-97d1-81131e385dc3" />
+<img width="1693" height="860" alt="image" src="https://github.com/user-attachments/assets/35e75f84-b03a-4a71-9150-2ed61ae95de7" />
+<img width="1698" height="860" alt="image" src="https://github.com/user-attachments/assets/bb359a1d-0d5b-4ed9-be1f-e7903da9121e" /> 
 
-### 6.2. Rol Bazlı Dashboard (Admin / Veteriner / Üye)
-![Dashboard](docs/screenshots/02-dashboard.png)
+### MCP Arayüzü
+<img width="1647" height="862" alt="image" src="https://github.com/user-attachments/assets/dc9f63ee-adc0-49f5-bd8a-6e82629d0ce8" />
 
-### 6.3. Admin Paneli — Klinik, Hizmet ve Hekim Yönetimi
-![Admin Paneli](docs/screenshots/03-admin-panel.png)
+### Müşteri Arayüzü
+<img width="1720" height="867" alt="image" src="https://github.com/user-attachments/assets/ff3c93e1-411a-4baf-b0e1-af26e5a22d28" />
+<img width="1605" height="867" alt="image" src="https://github.com/user-attachments/assets/7c9935f3-5fb0-4454-be51-67d10a9d83ab" />
 
-### 6.4. Admin Paneli — AJAX Raporlar ve Müsaitlik Analizi
-![AJAX Raporlar](docs/screenshots/04-admin-reports-ajax.png)
 
-### 6.5. Veteriner Paneli ve Müsaitlik Saatleri
-![Veteriner Paneli](docs/screenshots/05-vet-panel.png)
 
-### 6.6. Üye Paneli — Evcil Hayvanlar, Aşı Takvimi ve Dinamik Randevu Sihirbazı
-![Üye Paneli](docs/screenshots/06-member-panel.png)
 
-### 6.7. Web Arayüzü MCP Araçları Konsolu (`/McpPanel`)
-![Web MCP Konsolu](docs/screenshots/07-web-mcp-panel.png)
 
-### 6.8. MCP Inspector Bağlantısı ve Araç Çağrıları
-![MCP Inspector](docs/screenshots/08-mcp-inspector.png)
+
